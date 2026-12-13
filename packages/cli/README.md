@@ -2,7 +2,7 @@
 
 The `solmarshal` command. Starts the read-only Solana safety and onboarding MCP server from [@solmarshal/mcp](https://www.npmjs.com/package/@solmarshal/mcp).
 
-Site and docs: https://solmarshal.dev
+Site and docs: https://solmarshal.com
 
 ```bash
 npx -y @solmarshal/cli            # stdio MCP server (default)

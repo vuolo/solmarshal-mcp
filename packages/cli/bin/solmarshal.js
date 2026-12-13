@@ -5,7 +5,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const args = process.argv.slice(2);
 
 const help = `solmarshal ${pkg.version}
-Read-only Solana safety and onboarding MCP server. https://solmarshal.dev
+Read-only Solana safety and onboarding MCP server. https://solmarshal.com
 
 Usage:
   solmarshal              Start the MCP server over stdio (default)

@@ -28,7 +28,7 @@ const STEPS: Record<GoalId, { title: string; steps: string[] }> = {
   setup_agent: {
     title: "Plug solmarshal into an agent",
     steps: [
-      "Local setup is `npx @solmarshal/mcp`. The hosted URL is https://mcp.solmarshal.dev.",
+      "Local setup is `npx @solmarshal/mcp`. The hosted URL is https://mcp.solmarshal.com.",
       "Grok, Claude, Cursor, and a plain MCP client can all use that same server.",
       "Do not give the server a key, a seed phrase, or a signing tool. It is read-only on purpose.",
       "Ask the agent to call one tool, then read the citations before the next call.",
@@ -76,7 +76,7 @@ export async function getSafeOnboardingGuide(input: unknown, deps: Deps): Promis
     citations: [
       {
         title: "solmarshal security notes",
-        url: "https://solmarshal.dev/docs/security.md",
+        url: "https://solmarshal.com/docs/security.md",
         retrievedAt: checkedAt,
         note: "The guide is curated copy. It does not call an outside model.",
       },

@@ -217,12 +217,12 @@ export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<To
 
 function dnsUnknown(deps: Deps, raw: string, message: string): ToolResponse {
   const checkedAt = deps.now().toISOString();
-  let cited = "https://solmarshal.dev/docs/security.md";
+  let cited = "https://solmarshal.com/docs/security.md";
   try {
     const url = inspectUrl(raw);
     cited = url.toString();
   } catch {
-    cited = "https://solmarshal.dev/docs/security.md";
+    cited = "https://solmarshal.com/docs/security.md";
   }
   return finish({
     verdict: "unknown",

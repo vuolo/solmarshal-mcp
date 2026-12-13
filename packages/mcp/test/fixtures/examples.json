@@ -130,7 +130,7 @@
     "citations": [
       {
         "title": "solmarshal security notes",
-        "url": "https://solmarshal.dev/docs/security.md",
+        "url": "https://solmarshal.com/docs/security.md",
         "retrievedAt": "2026-12-13T12:00:00.000Z",
         "note": "The guide is curated copy. It does not call an outside model."
       }

@@ -3,11 +3,11 @@
   "version": "0.1.1",
   "description": "Alias for @solmarshal/mcp, the read-only Solana safety and onboarding MCP server.",
   "license": "MIT",
-  "homepage": "https://solmarshal.dev",
+  "homepage": "https://solmarshal.com",
   "bugs": {
     "url": "https://github.com/vuolo/solmarshal-mcp/issues"
   },
-  "author": "solmarshal (https://solmarshal.dev)",
+  "author": "solmarshal (https://solmarshal.com)",
   "engines": {
     "node": ">=20"
   },

@@ -305,9 +305,9 @@ describe("get_safe_onboarding_guide", () => {
     const agent = await getSafeOnboardingGuide({ goal: "set up an agent in Cursor" }, deps());
     expect(agent.data.goal).toBe("setup_agent");
     expect(agent.summary.toLowerCase()).toContain("read-only");
-    expect(JSON.stringify(agent.data.steps)).toContain("https://mcp.solmarshal.dev");
+    expect(JSON.stringify(agent.data.steps)).toContain("https://mcp.solmarshal.com");
     expect(JSON.stringify(agent.data.steps)).toContain("npx @solmarshal/mcp");
-    expect(JSON.stringify(agent.data.steps)).not.toContain("https://solmarshal.dev/mcp");
+    expect(JSON.stringify(agent.data.steps)).not.toContain("https://solmarshal.com/mcp");
     for (const result of [tokens, site, agent]) {
       expect(result.readOnly).toBe(true);
       expect(toolResponseSchema.parse(result)).toBeTruthy();

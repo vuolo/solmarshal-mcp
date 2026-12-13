@@ -3,11 +3,11 @@
   "version": "0.1.1",
   "description": "The solmarshal command line. Runs the read-only Solana safety MCP server over stdio or HTTP.",
   "license": "MIT",
-  "homepage": "https://solmarshal.dev",
+  "homepage": "https://solmarshal.com",
   "bugs": {
     "url": "https://github.com/vuolo/solmarshal-mcp/issues"
   },
-  "author": "solmarshal (https://solmarshal.dev)",
+  "author": "solmarshal (https://solmarshal.com)",
   "engines": {
     "node": ">=20"
   },

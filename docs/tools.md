@@ -51,6 +51,6 @@ Returns read-only steps for exploring tokens, vetting a launchpad, or setting up
 
 - stdio (default): `npx -y @solmarshal/mcp`
 - Streamable HTTP: `npx -y @solmarshal/mcp http` serves `/mcp` and `/health`
-- Hosted: https://mcp.solmarshal.dev
+- Hosted: https://mcp.solmarshal.com
 
-More at https://solmarshal.dev/docs
+More at https://solmarshal.com/docs

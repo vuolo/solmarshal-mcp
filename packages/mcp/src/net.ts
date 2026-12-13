@@ -176,7 +176,7 @@ export async function probePinned(
         timeout: timeoutMs,
         headers: {
           host: url.host,
-          "user-agent": `solmarshal-mcp/${VERSION} (+https://solmarshal.dev)`,
+          "user-agent": `solmarshal-mcp/${VERSION} (+https://solmarshal.com)`,
           accept: "application/json, text/plain, */*;q=0.1",
           ...(payload
             ? { "content-type": "application/json", "content-length": String(Buffer.byteLength(payload)) }
