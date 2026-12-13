@@ -1,15 +1,12 @@
 # @solmarshal/mcp
 
-Read-only Solana safety and onboarding MCP server. Four cited checks, zero wallet exposure. It never asks for a wallet, a seed phrase, or a signature.
+A Solana toolkit for AI agents: safety checks, research, alerts and watchlists, portfolio, swaps, token launch planning, NFTs, and agent limits. Non-custodial: it never holds a key, never asks for a seed phrase, and never signs or sends anything. Actions come back as an unsigned transaction or a wallet link for the user's own wallet, after a safety check.
 
 Site and docs: https://solmarshal.com
 
 ## Tools
 
-- `check_token_risk`: mint and freeze authority, holder concentration, and LP signals for a Solana mint (public RugCheck, plus Helius and GoPlus when you set keys).
-- `check_launchpad_site`: checks a launchpad or token creator site against phishing and lookalike signals and domain age.
-- `verify_fee_claims`: compares a fee claim sentence to a dated dataset of published launchpad fee docs.
-- `get_safe_onboarding_guide`: read-only steps for getting started with a new coin safely.
+Safety checks, research, alerts, portfolio, swaps, token launch planning, NFTs, and agent limits. The full list with parameters is in [docs/tools.md](https://github.com/vuolo/solmarshal-mcp/blob/main/docs/tools.md).
 
 Every success response is JSON with `verdict`, `summary`, `confidence`, `citations`, `freshness`, `readOnly: true`, and `data`. No LLM runs on the server. This is not financial advice.
 
@@ -53,7 +50,6 @@ import { createSolmarshalServer, checkTokenRisk } from "@solmarshal/mcp";
 
 Source: https://github.com/vuolo/solmarshal-mcp
 
-> solmarshal is an independent, read-only Solana safety and onboarding MCP server. It has no token and is not affiliated with solhaus.fun or any token.
 
 ## License
 

@@ -1,7 +1,7 @@
 {
   "name": "@solmarshal/cli",
   "version": "0.1.1",
-  "description": "The solmarshal command line. Runs the read-only Solana safety MCP server over stdio or HTTP.",
+  "description": "The solmarshal command line. Runs the non-custodial solmarshal Solana MCP server over stdio or HTTP.",
   "license": "MIT",
   "homepage": "https://solmarshal.com",
   "bugs": {
@@ -18,7 +18,7 @@
     "ai-agents",
     "security",
     "rug-check",
-    "read-only"
+    "non-custodial"
   ],
   "type": "module",
   "repository": {

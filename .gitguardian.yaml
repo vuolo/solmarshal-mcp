@@ -1,0 +1,20 @@
+# GitGuardian config. These paths and values are public Solana addresses
+# (program ids, token mints, test wallets and NFT ids), not secrets.
+# Never commit real keys, seed phrases, or API tokens.
+paths-ignore:
+  - "packages/mcp/test/**"
+  - "apps/web/test/**"
+  - "packages/mcp/scripts/live-smoke.ts"
+matches-ignore:
+  - name: SPL Token program id (public)
+    match: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA
+  - name: Token-2022 program id (public)
+    match: TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb
+  - name: Wrapped SOL mint (public)
+    match: So11111111111111111111111111111111111111112
+  - name: USDC mint (public)
+    match: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+  - name: USDT mint (public)
+    match: Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB
+  - name: BONK mint (public)
+    match: DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263

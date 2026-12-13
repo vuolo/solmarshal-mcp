@@ -2,7 +2,7 @@
   "name": "@solmarshal/mcp",
   "version": "0.1.1",
   "mcpName": "com.solmarshal/mcp",
-  "description": "Read-only Solana safety and onboarding MCP server. Cited token risk, launchpad site, and fee claim checks with zero wallet exposure.",
+  "description": "Non-custodial Solana toolkit MCP server for AI agents: safety checks, research, alerts, portfolio, swaps, launch planning, NFTs, and agent limits. Never holds keys.",
   "license": "MIT",
   "homepage": "https://solmarshal.com",
   "bugs": {
@@ -19,7 +19,7 @@
     "ai-agents",
     "security",
     "rug-check",
-    "read-only"
+    "non-custodial"
   ],
   "type": "module",
   "repository": {
@@ -57,7 +57,9 @@
     "dev:http": "tsx src/cli.ts http",
     "start": "node dist/cli.js",
     "start:http": "node dist/cli.js http",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "docs:tools": "tsx scripts/tool-table.ts && tsx scripts/tools-doc.ts",
+    "docs:tools:check": "tsx scripts/tool-table.ts --check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

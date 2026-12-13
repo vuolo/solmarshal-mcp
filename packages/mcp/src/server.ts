@@ -1,20 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
 
+import { TRUST_LINE } from "./catalog.js";
 import { defaultDeps, type Deps } from "./deps.js";
 import { SolmarshalError } from "./errors.js";
-import { verifyFeeClaims } from "./fees.js";
-import { checkLaunchpadSite } from "./launchpadSite.js";
-import { getSafeOnboardingGuide } from "./onboarding.js";
+import { registeredTools } from "./registry.js";
 import { VERSION } from "./schema.js";
-import { checkTokenRisk } from "./tokenRisk.js";
-
-const readOnly = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true,
-} as const;
 
 function toolText(payload: unknown, isError = false) {
   return {
@@ -35,6 +25,8 @@ async function run(work: () => Promise<unknown>) {
   }
 }
 
+export const MCP_INSTRUCTIONS = `${TRUST_LINE} Every tool returns cited JSON in one shape. Tools that prepare an action return an unsigned transaction or a wallet link for the user to approve. Run check_token_risk before any swap or buy, and send the user's policy with build_swap_transaction and prepare_nft_purchase. Zero wallet connect: the user signs in their own wallet. MIT open core.`;
+
 export function createSolmarshalServer(deps: Deps = defaultDeps()): McpServer {
   const server = new McpServer(
     {
@@ -43,67 +35,29 @@ export function createSolmarshalServer(deps: Deps = defaultDeps()): McpServer {
       websiteUrl: "https://solmarshal.com",
     },
     {
-      instructions:
-        "solmarshal is read-only. It never asks for a wallet, a seed phrase, or a signature. Every tool returns cited JSON. You decide what to do with it. This is not financial advice.",
+      instructions: MCP_INSTRUCTIONS,
     },
   );
 
-  server.registerTool(
-    "check_token_risk",
-    {
-      title: "Check token risk",
-      description:
-        "Read-only Solana mint check. Returns a cited verdict on mint authority, freeze authority, holder concentration, and LP lock signals. Never touches a wallet.",
-      inputSchema: {
-        mint: z.string().describe("Solana mint address in base58."),
+  for (const tool of registeredTools()) {
+    const { capability } = tool;
+    server.registerTool(
+      capability.id,
+      {
+        title: capability.title,
+        description: capability.description,
+        inputSchema: tool.input,
+        annotations: {
+          title: capability.title,
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: capability.kind === "read",
+          openWorldHint: capability.sources.some((source) => !source.startsWith("solmarshal") && source !== "published venue fee docs"),
+        },
       },
-      annotations: readOnly,
-    },
-    async ({ mint }) => run(() => checkTokenRisk({ mint }, deps)),
-  );
-
-  server.registerTool(
-    "check_launchpad_site",
-    {
-      title: "Check launchpad site",
-      description:
-        "Read-only site check. Blocks private and local URLs, then returns a cited verdict on known launchpads, phishing patterns, and domain age.",
-      inputSchema: {
-        url: z.string().describe("http or https URL of the site to check."),
-      },
-      annotations: readOnly,
-    },
-    async ({ url }) => run(() => checkLaunchpadSite({ url }, deps)),
-  );
-
-  server.registerTool(
-    "verify_fee_claims",
-    {
-      title: "Verify fee claims",
-      description:
-        "Compares a marketing or fee sentence to a curated, dated fee schedule for pump.fun, Raydium, Jupiter, Meteora, and Moonshot. Flags mismatches and unverifiable claims.",
-      inputSchema: {
-        claim: z.string().describe("The fee or payout sentence to check, in the original words."),
-        venue: z.string().optional().describe("Optional venue name if the sentence does not say it."),
-      },
-      annotations: { ...readOnly, openWorldHint: false },
-    },
-    async ({ claim, venue }) => run(() => verifyFeeClaims({ claim, venue }, deps)),
-  );
-
-  server.registerTool(
-    "get_safe_onboarding_guide",
-    {
-      title: "Get safe onboarding guide",
-      description:
-        "Returns plain-English, read-only steps for exploring tokens, vetting a launchpad, or setting up an AI agent. No wallet and no transaction.",
-      inputSchema: {
-        goal: z.string().describe("What you are trying to do, in plain language."),
-      },
-      annotations: { ...readOnly, openWorldHint: false },
-    },
-    async ({ goal }) => run(() => getSafeOnboardingGuide({ goal }, deps)),
-  );
+      async (args: Record<string, unknown>) => run(() => tool.handler(args, deps)),
+    );
+  }
 
   return server;
 }

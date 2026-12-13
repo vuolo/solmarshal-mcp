@@ -1,3 +1,4 @@
+import { envSetting } from "./env.js";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
@@ -28,6 +29,8 @@ export type Deps = {
   now: () => Date;
   env: Record<string, string | undefined>;
   timeoutMs: number;
+  /** Optional sleep used for retry backoff. Tests inject a no-op so they never wait. */
+  sleep?: (ms: number) => Promise<void>;
 };
 
 export async function defaultResolveHost(hostname: string): Promise<string[]> {
@@ -38,7 +41,7 @@ export async function defaultResolveHost(hostname: string): Promise<string[]> {
 }
 
 export function defaultDeps(env: Record<string, string | undefined> = process.env): Deps {
-  const timeoutRaw = Number(env.SOLMARSHAL_TIMEOUT_MS ?? 8000);
+  const timeoutRaw = Number(envSetting("TIMEOUT_MS", env) ?? 8000);
   const timeoutMs = Number.isFinite(timeoutRaw) && timeoutRaw >= 500 ? timeoutRaw : 8000;
   return {
     resolveHost: defaultResolveHost,

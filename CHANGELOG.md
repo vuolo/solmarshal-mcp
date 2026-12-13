@@ -1,10 +1,19 @@
 # Changelog
 
+## Tool registry and integrations (unreleased)
+
+- One capability catalog drives tools/list, docs/tools.md, and the README table. Pricing metadata is present but every fee is off.
+- New tools: get_token_info, search_tokens, check_watchlist, get_wallet_portfolio, get_swap_quote, build_swap_transaction, plan_token_launch, get_nft_collection, get_wallet_nfts, prepare_nft_purchase, check_agent_policy.
+- Shared providers with SSRF-safe pinned sockets, retries, timeouts, and a short cache: Solana RPC, Jupiter, DexScreener, RugCheck, Magic Eden.
+- check_token_risk falls back to on-chain data when RugCheck has no report.
+- Site checks recognize official wallet, DEX, launchpad, and NFT marketplace domains. A young domain alone is now caution.
+- Settings read SOLMARSHAL_* first and still accept SOLHAUS_*.
+- Nothing published to npm.
+
 ## Rename to solmarshal (unreleased)
 
-- Renamed from solhaus to solmarshal. This repo mirrors https://github.com/vuolo/solhaus-mcp with every brand, package, and domain reference updated.
+- Renamed from solhaus to solmarshal. This repo mirrors the private solmarshal monorepo with every brand, package, and domain reference updated.
 - Packages are now `@solmarshal/mcp`, `@solmarshal/cli`, and the `solmarshal-mcp` alias. None of them are published to npm yet.
-- Disclaimer now reads: not affiliated with solhaus.fun or any token.
 
 ## 0.1.1 (unreleased)
 
