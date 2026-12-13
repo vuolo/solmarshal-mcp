@@ -6,7 +6,7 @@ This package redirects to [@solmarshal/mcp](https://www.npmjs.com/package/@solma
 npx -y solmarshal-mcp
 ```
 
-Docs: https://solmarshal.dev
+Docs: https://solmarshal.com
 
 Source: https://github.com/vuolo/solmarshal-mcp
 

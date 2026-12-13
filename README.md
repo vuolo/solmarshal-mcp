@@ -7,9 +7,9 @@
 
 Read-only Solana safety and onboarding for AI agents. One MCP server, four cited checks, zero wallet exposure. It never asks for a wallet, a seed phrase, or a signature.
 
-- Site: https://solmarshal.dev
-- Docs: https://solmarshal.dev/docs
-- Hosted MCP endpoint: https://mcp.solmarshal.dev
+- Site: https://solmarshal.com
+- Docs: https://solmarshal.com/docs
+- Hosted MCP endpoint: https://mcp.solmarshal.com
 
 > **Not affiliated:** solmarshal is an independent, read-only Solana safety and onboarding MCP server. It has no token and is not affiliated with solhaus.fun or any token.
 
@@ -31,15 +31,15 @@ Every success response is JSON with `verdict`, `summary`, `confidence`, `citatio
 Point any client that speaks Streamable HTTP at:
 
 ```
-https://mcp.solmarshal.dev
+https://mcp.solmarshal.com
 ```
 
-(`https://mcp.solmarshal.dev/mcp` works too.) Example config for clients that take a URL:
+(`https://mcp.solmarshal.com/mcp` works too.) Example config for clients that take a URL:
 
 ```json
 {
   "mcpServers": {
-    "solmarshal": { "url": "https://mcp.solmarshal.dev" }
+    "solmarshal": { "url": "https://mcp.solmarshal.com" }
   }
 }
 ```

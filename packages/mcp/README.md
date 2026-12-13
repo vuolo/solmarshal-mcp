@@ -2,7 +2,7 @@
 
 Read-only Solana safety and onboarding MCP server. Four cited checks, zero wallet exposure. It never asks for a wallet, a seed phrase, or a signature.
 
-Site and docs: https://solmarshal.dev
+Site and docs: https://solmarshal.com
 
 ## Tools
 

@@ -40,7 +40,7 @@ export function createSolmarshalServer(deps: Deps = defaultDeps()): McpServer {
     {
       name: "solmarshal",
       version: VERSION,
-      websiteUrl: "https://solmarshal.dev",
+      websiteUrl: "https://solmarshal.com",
     },
     {
       instructions:

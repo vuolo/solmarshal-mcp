@@ -9,7 +9,8 @@
 ## 0.1.1 (unreleased)
 
 - New public home: https://github.com/vuolo/solmarshal-mcp. Package metadata points here.
-- `@solmarshal/mcp` adds `"mcpName": "dev.solmarshal/mcp"` for the Official MCP Registry.
+- Public site, docs, and the hosted MCP endpoint use the registered domain solmarshal.com (`https://solmarshal.com`, `https://mcp.solmarshal.com`).
+- `@solmarshal/mcp` adds `"mcpName": "com.solmarshal/mcp"` for the Official MCP Registry.
 - Lowercase solmarshal in server `instructions`, package `author`, and citation titles.
 - Upstream user agent now reports the real package version.
 - zod 4.6.7 (fixes GHSA-mrhx-c7xc-m3w5, high). All dependencies pinned to exact versions.

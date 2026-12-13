@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const args = process.argv.slice(2);
 
 if (args.includes("--help") || args.includes("-h")) {
-  process.stdout.write(`solmarshal-mcp: alias for @solmarshal/mcp. https://solmarshal.dev
+  process.stdout.write(`solmarshal-mcp: alias for @solmarshal/mcp. https://solmarshal.com
 
 Usage:
   solmarshal-mcp            Start the MCP server over stdio (default)

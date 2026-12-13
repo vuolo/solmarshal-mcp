@@ -1,14 +1,14 @@
 {
   "name": "@solmarshal/mcp",
   "version": "0.1.1",
-  "mcpName": "dev.solmarshal/mcp",
+  "mcpName": "com.solmarshal/mcp",
   "description": "Read-only Solana safety and onboarding MCP server. Cited token risk, launchpad site, and fee claim checks with zero wallet exposure.",
   "license": "MIT",
-  "homepage": "https://solmarshal.dev",
+  "homepage": "https://solmarshal.com",
   "bugs": {
     "url": "https://github.com/vuolo/solmarshal-mcp/issues"
   },
-  "author": "solmarshal (https://solmarshal.dev)",
+  "author": "solmarshal (https://solmarshal.com)",
   "engines": {
     "node": ">=20"
   },

@@ -170,7 +170,7 @@ function unknownClaim(deps: Deps, claim: string, summary: string): ToolResponse 
     citations: [
       {
         title: "solmarshal fee dataset notes",
-        url: "https://solmarshal.dev/docs/tools.md",
+        url: "https://solmarshal.com/docs/tools.md",
         retrievedAt: checkedAt,
         note: "The curated venues are pump.fun, Raydium, Jupiter, Meteora, and Moonshot.",
       },
