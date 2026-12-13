@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Deps } from "../src/deps.js";
 import { InvalidMintError, SolmarshalError, UrlRejectedError } from "../src/errors.js";
 import { VERSION } from "../src/schema.js";
+import { TOOL_IDS } from "../src/registry.js";
 import { createSolmarshalServer } from "../src/server.js";
 
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -40,17 +41,12 @@ afterEach(() => {
 });
 
 describe("mcp server", () => {
-  it("advertises lowercase brand instructions, version, and four read-only tools", async () => {
+  it("advertises lowercase brand instructions, version, and every registered tool", async () => {
     const { client } = await connect(deps());
     expect(client.getServerVersion()).toMatchObject({ name: "solmarshal", version: VERSION });
-    expect(client.getInstructions()).toMatch(/^solmarshal is read-only\./);
+    expect(client.getInstructions()).toMatch(/^solmarshal never holds your keys/);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual([
-      "check_launchpad_site",
-      "check_token_risk",
-      "get_safe_onboarding_guide",
-      "verify_fee_claims",
-    ]);
+    expect(tools.map((t) => t.name).sort()).toEqual([...TOOL_IDS].sort());
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint).toBe(true);
       expect(tool.annotations?.destructiveHint).toBe(false);

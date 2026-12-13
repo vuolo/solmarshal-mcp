@@ -1,3 +1,5 @@
+import { envSetting } from "./env.js";
+
 export type LimitDecision = { ok: true } | { ok: false; retryAfterSeconds: number };
 
 type Bucket = { stamps: number[] };
@@ -5,8 +7,8 @@ type Bucket = { stamps: number[] };
 const buckets = new Map<string, Bucket>();
 
 function settings(): { limit: number; windowMs: number } {
-  const limit = Number(process.env.SOLMARSHAL_RATE_LIMIT ?? 60);
-  const windowMs = Number(process.env.SOLMARSHAL_RATE_WINDOW_MS ?? 60_000);
+  const limit = Number(envSetting("RATE_LIMIT") ?? 60);
+  const windowMs = Number(envSetting("RATE_WINDOW_MS") ?? 60_000);
   return {
     limit: Number.isFinite(limit) && limit >= 1 ? Math.floor(limit) : 60,
     windowMs: Number.isFinite(windowMs) && windowMs >= 1000 ? Math.floor(windowMs) : 60_000,

@@ -2,7 +2,8 @@ import { z } from "zod";
 
 export const VERSION = "0.1.1";
 
-export const verdictSchema = z.enum(["safe", "caution", "high_risk", "unknown"]);
+/** safe, caution, high_risk, unknown: safety verdicts. info: facts with no judgement. blocked: an action refused by a safety check or the user policy. */
+export const verdictSchema = z.enum(["safe", "caution", "high_risk", "unknown", "info", "blocked"]);
 export const confidenceSchema = z.enum(["high", "medium", "low"]);
 
 export const citationSchema = z.object({

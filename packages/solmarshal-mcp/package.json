@@ -1,7 +1,7 @@
 {
   "name": "solmarshal-mcp",
   "version": "0.1.1",
-  "description": "Alias for @solmarshal/mcp, the read-only Solana safety and onboarding MCP server.",
+  "description": "Alias for @solmarshal/mcp, the non-custodial solmarshal Solana MCP server.",
   "license": "MIT",
   "homepage": "https://solmarshal.com",
   "bugs": {
@@ -18,7 +18,7 @@
     "ai-agents",
     "security",
     "rug-check",
-    "read-only"
+    "non-custodial"
   ],
   "type": "module",
   "repository": {

@@ -1,11 +1,12 @@
 import type { Deps, ProbeResult } from "./deps.js";
 import { InvalidInputError, UrlRejectedError } from "./errors.js";
 import { headerValue, inspectUrl, resolvePublic } from "./net.js";
+import { readDomainAge } from "./rdap.js";
 import { checkLaunchpadSiteInput, finish, type Citation, type ToolResponse, type Verdict } from "./schema.js";
 
 type Level = "safe" | "caution" | "high_risk";
 
-type Signal = { id: string; level: Level; detail: string };
+type Signal = { id: string; level: Level; detail: string; degraded?: boolean };
 
 const OFFICIAL_HOSTS = new Set([
   "pump.fun",
@@ -29,15 +30,48 @@ const OFFICIAL_HOSTS = new Set([
   "docs.moonshot.cc",
 ]);
 
-const OFFICIAL_APEX = new Set([
-  "pump.fun",
-  "raydium.io",
-  "jup.ag",
-  "meteora.ag",
-  "moonshot.com",
-  "moon.it",
-  "moonshot.cc",
-]);
+/**
+ * Official registrable domains. The apex and www host count as official. Wallets, DEXs,
+ * launchpads, NFT marketplaces, explorers and solmarshal's own first-party domains.
+ */
+export const OFFICIAL_DOMAINS: Record<string, { name: string; kind: string; note?: string }> = {
+  "solmarshal.com": { name: "solmarshal", kind: "first-party" },
+  "solmarshal.dev": { name: "solmarshal", kind: "first-party" },
+  // Retired first-party domain. It 308-redirects to solmarshal.com.
+  "solhaus.dev": { name: "solmarshal", kind: "first-party", note: "legacy domain that redirects to solmarshal.com" },
+  "pump.fun": { name: "pump.fun", kind: "launchpad" },
+  "raydium.io": { name: "Raydium", kind: "dex" },
+  "jup.ag": { name: "Jupiter", kind: "dex" },
+  "meteora.ag": { name: "Meteora", kind: "dex" },
+  "orca.so": { name: "Orca", kind: "dex" },
+  "moonshot.com": { name: "Moonshot", kind: "launchpad" },
+  "moon.it": { name: "Moonit", kind: "launchpad" },
+  "moonshot.cc": { name: "Moonshot", kind: "launchpad" },
+  "phantom.com": { name: "Phantom", kind: "wallet" },
+  "phantom.app": { name: "Phantom", kind: "wallet", note: "legacy domain that redirects to phantom.com" },
+  "solflare.com": { name: "Solflare", kind: "wallet" },
+  "backpack.app": { name: "Backpack", kind: "wallet" },
+  "backpack.exchange": { name: "Backpack", kind: "exchange" },
+  "magiceden.io": { name: "Magic Eden", kind: "nft marketplace" },
+  "tensor.trade": { name: "Tensor", kind: "nft marketplace" },
+  "solana.com": { name: "Solana", kind: "foundation" },
+  "solscan.io": { name: "Solscan", kind: "explorer" },
+  "solana.fm": { name: "SolanaFM", kind: "explorer" },
+  "explorer.solana.com": { name: "Solana Explorer", kind: "explorer" },
+  "rugcheck.xyz": { name: "RugCheck", kind: "safety" },
+  "dexscreener.com": { name: "DexScreener", kind: "market data" },
+  "birdeye.so": { name: "Birdeye", kind: "market data" },
+  "jito.network": { name: "Jito", kind: "staking" },
+  "marinade.finance": { name: "Marinade", kind: "staking" },
+  "kamino.finance": { name: "Kamino", kind: "lending" },
+  "drift.trade": { name: "Drift", kind: "perps" },
+  "sanctum.so": { name: "Sanctum", kind: "staking" },
+};
+
+const OFFICIAL_APEX = new Set(Object.keys(OFFICIAL_DOMAINS));
+
+/** Signals that, next to a brand-new domain, point at a scam rather than a fresh legit project. */
+const RISK_COMPANIONS = new Set(["lookalike", "drainer_path", "punycode", "cross_domain_redirect", "curated_high_risk"]);
 
 const HIGH_RISK_HOSTS: Record<string, { detail: string; citations: { title: string; url: string }[] }> = {
   "moontokens.fun": {
@@ -57,7 +91,22 @@ const HIGH_RISK_HOSTS: Record<string, { detail: string; citations: { title: stri
 };
 
 const DRAINER = /(seed[\s_-]?phrase|private[\s_-]?key|mnemonic|export[\s_-]?wallet)/i;
-const LOOKALIKE = ["pumpfun", "raydium", "jupiter", "meteora", "moonshot", "moonit", "phantom", "solflare", "rugcheck"];
+const LOOKALIKE = [
+  "pumpfun",
+  "raydium",
+  "jupiter",
+  "meteora",
+  "moonshot",
+  "moonit",
+  "phantom",
+  "solflare",
+  "backpack",
+  "magiceden",
+  "tensor",
+  "orca",
+  "rugcheck",
+  "solmarshal",
+];
 
 export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<ToolResponse> {
   const parsed = checkLaunchpadSiteInput.safeParse(input);
@@ -65,35 +114,27 @@ export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<To
     throw new InvalidInputError("Site check input is invalid. Send an http or https URL.");
   }
   const raw = parsed.data.url.trim();
-  inspectUrl(raw);
-
-  let resolved: { url: URL; addresses: string[] };
-  try {
-    resolved = await resolvePublic(raw, deps.resolveHost);
-  } catch (error) {
-    if (error instanceof UrlRejectedError && /could not be resolved|did not resolve/i.test(error.message)) {
-      return dnsUnknown(deps, raw, error.message);
-    }
-    throw error;
-  }
-
-  const checkedAt = deps.now().toISOString();
-  const host = resolved.url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  const apex = registrable(host);
+  const requested = inspectUrl(raw);
+  const host = requested.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  const apex = registrableDomain(host);
   const signals: Signal[] = [];
   const extraCitations: { title: string; url: string; note?: string }[] = [];
 
+  // Curated, official, and lookalike checks use only the URL. They do not wait on DNS or HTTP.
   const curated = HIGH_RISK_HOSTS[apex] ?? HIGH_RISK_HOSTS[host];
   if (curated) {
     signals.push({ id: "curated_high_risk", level: "high_risk", detail: curated.detail });
     extraCitations.push(...curated.citations);
   }
 
-  if (OFFICIAL_HOSTS.has(host)) {
+  const official = OFFICIAL_DOMAINS[apex] ?? OFFICIAL_DOMAINS[host];
+  const isOfficial = OFFICIAL_HOSTS.has(host) || (official !== undefined && (host === apex || host === `www.${apex}` || OFFICIAL_DOMAINS[host] !== undefined));
+  if (isOfficial) {
+    const label = official ? `the official ${official.name} ${official.kind} domain${official.note ? ` (${official.note})` : ""}` : "on the curated list of official venues";
     signals.push({
       id: "official_host",
       level: "safe",
-      detail: `${host} is on the curated list of official venues. That checks the site identity only. It does not make every token there safe.`,
+      detail: `${host} is ${label}. That checks the site identity only. It is not a guarantee about any token there.`,
     });
   } else if (OFFICIAL_APEX.has(apex)) {
     signals.push({
@@ -117,7 +158,7 @@ export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<To
     });
   }
 
-  if (DRAINER.test(`${resolved.url.pathname}${resolved.url.search}${resolved.url.hash}`)) {
+  if (DRAINER.test(`${requested.pathname}${requested.search}${requested.hash}`)) {
     signals.push({
       id: "drainer_path",
       level: "high_risk",
@@ -125,39 +166,79 @@ export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<To
     });
   }
 
+  let pageUrl = requested;
+  let addresses: string[] = [];
+  let httpInfo: Record<string, unknown> = { checked: false };
+  try {
+    const resolved = await resolvePublic(raw, deps.resolveHost);
+    pageUrl = resolved.url;
+    addresses = resolved.addresses;
+  } catch (error) {
+    if (!isDnsFailure(error)) throw error;
+    const reason = failureReason(error instanceof Error ? error.message : "");
+    signals.push({
+      id: "dns_failed",
+      level: "caution",
+      degraded: true,
+      detail: `DNS lookup failed${reason}. Curated, lookalike, and domain-age checks still ran. This is not a blocklist hit.`,
+    });
+    httpInfo = { checked: false, error: "dns failed", degraded: true };
+  }
+
   const age = await readDomainAge(apex, deps);
-  if (!OFFICIAL_HOSTS.has(host) && age.days !== null) {
+  if (!isOfficial && !OFFICIAL_APEX.has(apex) && age.days !== null) {
     if (age.days < 7) {
+      // A brand-new domain alone is a caution. It becomes high risk only next to another red flag.
       signals.push({
         id: "new_domain",
-        level: "high_risk",
-        detail: `RDAP says the domain was registered about ${Math.max(0, Math.floor(age.days))} days ago.`,
+        level: "caution",
+        detail: `RDAP says the domain was registered about ${age.days} days ago. New domains are common for both new projects and scams, so weigh it with the other signals.`,
       });
     } else if (age.days < 30) {
       signals.push({
         id: "young_domain",
         level: "caution",
-        detail: `RDAP says the domain was registered about ${Math.floor(age.days)} days ago.`,
+        detail: `RDAP says the domain was registered about ${age.days} days ago.`,
       });
     }
   }
 
-  let httpInfo: Record<string, unknown> = { checked: false };
-  try {
-    const hop = await followSafe(resolved.url, resolved.addresses, deps, apex);
-    httpInfo = hop.data;
-    signals.push(...hop.signals);
-    if (hop.finalUrl) extraCitations.push({ title: "Fetched URL", url: hop.finalUrl, note: "HEAD or a short GET. The body was not stored." });
-  } catch (error) {
-    if (error instanceof UrlRejectedError) throw error;
-    httpInfo = { checked: false, error: "request failed" };
-    signals.push({
-      id: "fetch_failed",
-      level: "caution",
-      detail: "The site check could not complete the HTTP read. The pattern and domain-age signals still stand.",
-    });
+  if (addresses.length) {
+    try {
+      const hop = await followSafe(pageUrl, addresses, deps, apex);
+      httpInfo = hop.data;
+      signals.push(...hop.signals);
+      if (hop.finalUrl) {
+        extraCitations.push({ title: "Fetched URL", url: hop.finalUrl, note: "HEAD or a short GET. The body was not stored." });
+      }
+    } catch (error) {
+      if (error instanceof UrlRejectedError) throw error;
+      const reason = failureReason(error instanceof Error ? error.message : "");
+      httpInfo = { checked: false, error: "request failed", degraded: true };
+      signals.push({
+        id: "fetch_failed",
+        level: "caution",
+        degraded: true,
+        detail: `The HTTP read failed${reason}. Curated, lookalike, and domain-age checks still stand.`,
+      });
+    }
   }
 
+  // A lookalike name that lands on an official domain after redirects is a legacy or partner
+  // alias, not a phishing copy. Downgrade the lookalike flag to a caution.
+  const landed = signals.find((signal) => signal.id === "redirects_to_official");
+  if (landed) {
+    for (const signal of signals) {
+      if (signal.id === "lookalike" || signal.id === "cross_domain_redirect") signal.level = "caution";
+    }
+  }
+  const fresh = signals.find((signal) => signal.id === "new_domain");
+  if (fresh && signals.some((signal) => signal !== fresh && !signal.degraded && RISK_COMPANIONS.has(signal.id) && signal.level !== "safe")) {
+    fresh.level = "high_risk";
+    fresh.detail = `${fresh.detail} Combined with the other red flags here, treat it as high risk.`;
+  }
+
+  const checkedAt = deps.now().toISOString();
   const verdict = combine(signals);
   const summary = summaryFor(verdict, host, signals);
   const confidence: "high" | "medium" | "low" =
@@ -165,7 +246,7 @@ export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<To
   const citations: Citation[] = [
     {
       title: "Requested URL",
-      url: resolved.url.toString(),
+      url: pageUrl.toString(),
       retrievedAt: checkedAt,
       note: "Read-only check. No wallet and no page script was executed.",
     },
@@ -176,10 +257,10 @@ export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<To
       ...(item.note ? { note: item.note } : {}),
     })),
   ];
-  if (age.registeredAt) {
+  if (age.registeredAt && age.sourceUrl) {
     citations.push({
       title: `RDAP for ${apex}`,
-      url: `https://rdap.org/domain/${apex}`,
+      url: age.sourceUrl,
       retrievedAt: checkedAt,
       note: age.note,
     });
@@ -200,7 +281,7 @@ export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<To
       inputUrl: raw,
       host,
       registrableDomain: apex,
-      addresses: resolved.addresses,
+      addresses,
       domainAgeDays: age.days,
       registeredAt: age.registeredAt,
       signals,
@@ -215,69 +296,16 @@ export async function checkLaunchpadSite(input: unknown, deps: Deps): Promise<To
   });
 }
 
-function dnsUnknown(deps: Deps, raw: string, message: string): ToolResponse {
-  const checkedAt = deps.now().toISOString();
-  let cited = "https://solmarshal.com/docs/security.md";
-  try {
-    const url = inspectUrl(raw);
-    cited = url.toString();
-  } catch {
-    cited = "https://solmarshal.com/docs/security.md";
-  }
-  return finish({
-    verdict: "unknown",
-    summary: "The host could not be resolved, so no request was sent. This is not an endorsement and not a blocklist hit.",
-    confidence: "low",
-    citations: [
-      {
-        title: "Requested URL",
-        url: cited,
-        retrievedAt: checkedAt,
-        note: message,
-      },
-    ],
-    freshness: { checkedAt, source: "dns", note: "Lookup failed before any HTTP request." },
-    readOnly: true,
-    data: { inputUrl: raw, signals: [{ id: "dns_failed", level: "unknown", detail: message }], http: { checked: false } },
-  });
+function isDnsFailure(error: unknown): boolean {
+  return error instanceof UrlRejectedError && /could not be resolved|did not resolve/i.test(error.message);
 }
 
-async function readDomainAge(
-  apex: string,
-  deps: Deps,
-): Promise<{ days: number | null; registeredAt: string | null; note: string }> {
-  const note = "Domain age comes from RDAP when the lookup succeeds.";
-  try {
-    const rdapUrl = `https://rdap.org/domain/${encodeURIComponent(apex)}`;
-    const resolved = await resolvePublic(rdapUrl, deps.resolveHost);
-    const result = await deps.probe(resolved.url, resolved.addresses, deps.timeoutMs, {
-      method: "GET",
-      maxBytes: 500_000,
-    });
-    if (result.status < 200 || result.status >= 300 || result.truncated) {
-      return { days: null, registeredAt: null, note: "RDAP did not return a usable record." };
-    }
-    const registeredAt = registrationDate(JSON.parse(result.body) as unknown);
-    if (!registeredAt) return { days: null, registeredAt: null, note: "RDAP had no registration event." };
-    const days = (deps.now().getTime() - new Date(registeredAt).getTime()) / 86_400_000;
-    if (!Number.isFinite(days)) return { days: null, registeredAt: null, note: "RDAP date could not be parsed." };
-    return { days, registeredAt, note };
-  } catch (error) {
-    if (error instanceof UrlRejectedError && !/could not be resolved|did not resolve/i.test(error.message)) throw error;
-    return { days: null, registeredAt: null, note: "RDAP lookup failed. Domain age is unknown." };
-  }
-}
-
-function registrationDate(payload: unknown): string | null {
-  if (!payload || typeof payload !== "object") return null;
-  const events = (payload as { events?: unknown }).events;
-  if (!Array.isArray(events)) return null;
-  for (const event of events) {
-    if (!event || typeof event !== "object") continue;
-    const row = event as { eventAction?: string; eventDate?: string };
-    if (row.eventAction === "registration" && typeof row.eventDate === "string") return row.eventDate;
-  }
-  return null;
+function failureReason(message: string): string {
+  const wrapped = message.match(/\(([^)]+)\)/);
+  const reason = (wrapped?.[1] ?? message).replace(/\s+/g, " ").trim();
+  if (!reason || reason.length > 120) return "";
+  if (!/EBUSY|ENOTFOUND|EAI_|ETIMEDOUT|ECONN|getaddrinfo|timeout|ENET/i.test(reason)) return "";
+  return ` (${reason})`;
 }
 
 async function followSafe(
@@ -314,12 +342,22 @@ async function followSafe(
     }
     const next = new URL(location, current);
     const resolved = await resolvePublic(next.toString(), deps.resolveHost);
-    if (registrable(resolved.url.hostname) !== originalApex) {
-      signals.push({
-        id: "cross_domain_redirect",
-        level: "caution",
-        detail: `The site redirects from ${originalApex} to ${registrable(resolved.url.hostname)}.`,
-      });
+    const target = registrableDomain(resolved.url.hostname);
+    if (target !== originalApex) {
+      const official = OFFICIAL_DOMAINS[target];
+      if (official) {
+        signals.push({
+          id: "redirects_to_official",
+          level: "safe",
+          detail: `The site redirects from ${originalApex} to ${target}, the official ${official.name} domain.`,
+        });
+      } else if (!signals.some((signal) => signal.id === "cross_domain_redirect")) {
+        signals.push({
+          id: "cross_domain_redirect",
+          level: "caution",
+          detail: `The site redirects from ${originalApex} to ${target}.`,
+        });
+      }
     }
     current = resolved.url;
     currentAddresses = resolved.addresses;
@@ -337,9 +375,11 @@ async function followSafe(
   };
 }
 
-function registrable(host: string): string {
-  const parts = host.toLowerCase().split(".").filter(Boolean);
-  if (parts.length < 2) return host.toLowerCase();
+function registrableDomain(host: string): string {
+  let name = host.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (name.startsWith("www.")) name = name.slice("www.".length);
+  const parts = name.split(".").filter(Boolean);
+  if (parts.length <= 2) return parts.join(".");
   return parts.slice(-2).join(".");
 }
 
@@ -350,23 +390,31 @@ function looksLikeBrand(apex: string): boolean {
 }
 
 function combine(signals: Signal[]): Verdict {
-  if (signals.some((signal) => signal.level === "high_risk")) return "high_risk";
-  if (signals.some((signal) => signal.level === "caution")) return "caution";
-  if (signals.some((signal) => signal.level === "safe") && signals.every((signal) => signal.level === "safe")) {
+  const scoring = signals.filter((signal) => !signal.degraded);
+  if (scoring.some((signal) => signal.level === "high_risk")) return "high_risk";
+  if (scoring.some((signal) => signal.level === "caution")) return "caution";
+  if (scoring.some((signal) => signal.level === "safe") && scoring.every((signal) => signal.level === "safe")) {
     return "safe";
   }
   return "unknown";
 }
 
 function summaryFor(verdict: Verdict, host: string, signals: Signal[]): string {
-  const lead = signals.find((signal) => signal.level === "high_risk")
-    ?? signals.find((signal) => signal.level === "caution")
-    ?? signals[0];
+  const scoring = signals.filter((signal) => !signal.degraded);
+  const lead = scoring.find((signal) => signal.level === "high_risk")
+    ?? scoring.find((signal) => signal.level === "caution")
+    ?? scoring[0];
+  let summary: string;
   if (!lead) {
-    return `${host} matched no curated launchpad or phishing pattern. That is not an endorsement.`;
+    summary = `${host} matched no curated launchpad or phishing pattern. This is not an endorsement.`;
+  } else if (verdict === "unknown") {
+    summary = `${host} matched no curated launchpad or phishing pattern. ${lead.detail} This is not an endorsement.`;
+  } else {
+    summary = `${lead.detail} Verdict: ${verdict.replace("_", " ")}.`;
   }
-  if (verdict === "unknown") {
-    return `${host} matched no curated launchpad or phishing pattern. ${lead.detail} This is not an endorsement.`;
+  const degraded = signals.find((signal) => signal.degraded);
+  if (degraded && !summary.includes(degraded.detail)) {
+    summary = `${summary} ${degraded.detail}`;
   }
-  return `${lead.detail} Verdict: ${verdict.replace("_", " ")}.`;
+  return summary;
 }

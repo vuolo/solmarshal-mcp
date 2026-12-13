@@ -1,6 +1,6 @@
 # @solmarshal/cli
 
-The `solmarshal` command. Starts the read-only Solana safety and onboarding MCP server from [@solmarshal/mcp](https://www.npmjs.com/package/@solmarshal/mcp).
+The `solmarshal` command. Starts the non-custodial solmarshal Solana MCP server from [@solmarshal/mcp](https://www.npmjs.com/package/@solmarshal/mcp).
 
 Site and docs: https://solmarshal.com
 
@@ -22,11 +22,10 @@ MCP client config:
 }
 ```
 
-It never touches a wallet. Every check is read-only and cited. This package also re-exports everything from `@solmarshal/mcp`.
+It never holds a key or signs anything. Every answer is cited. This package also re-exports everything from `@solmarshal/mcp`.
 
 Source: https://github.com/vuolo/solmarshal-mcp
 
-> solmarshal is an independent, read-only Solana safety and onboarding MCP server. It has no token and is not affiliated with solhaus.fun or any token.
 
 ## License
 
