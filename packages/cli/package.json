@@ -1,0 +1,56 @@
+{
+  "name": "@solmarshal/cli",
+  "version": "0.1.1",
+  "description": "The solmarshal command line. Runs the read-only Solana safety MCP server over stdio or HTTP.",
+  "license": "MIT",
+  "homepage": "https://solmarshal.dev",
+  "bugs": {
+    "url": "https://github.com/vuolo/solmarshal-mcp/issues"
+  },
+  "author": "solmarshal (https://solmarshal.dev)",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "solana",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "security",
+    "rug-check",
+    "read-only"
+  ],
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vuolo/solmarshal-mcp.git",
+    "directory": "packages/cli"
+  },
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "bin": {
+    "solmarshal": "./bin/solmarshal.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    },
+    "./bin": "./bin/solmarshal.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@solmarshal/mcp": "0.1.1"
+  }
+}

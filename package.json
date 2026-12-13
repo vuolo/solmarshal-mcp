@@ -1,0 +1,37 @@
+{
+  "name": "solmarshal-mcp-monorepo",
+  "private": true,
+  "version": "0.1.1",
+  "description": "solmarshal: read-only Solana safety and onboarding MCP server and CLI.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/mcp",
+    "packages/cli",
+    "packages/solmarshal-mcp"
+  ],
+  "scripts": {
+    "lint": "eslint . && node scripts/hygiene.mjs",
+    "lint:hygiene": "node scripts/hygiene.mjs",
+    "typecheck": "npm run typecheck -w @solmarshal/mcp",
+    "test": "npm run test -w @solmarshal/mcp",
+    "build": "npm run build -w @solmarshal/mcp",
+    "smoke": "node scripts/smoke.mjs",
+    "audit:deps": "npm audit --audit-level=high",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run smoke"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "4.1.12",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "4.1.12"
+  }
+}

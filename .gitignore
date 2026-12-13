@@ -1,0 +1,40 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+*.tgz
+
+# Secrets, env files, keys, and tokens
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets/
+credentials*.json
+*-keypair.json
+keypair*.json
+.npmrc.local
+*.token
+tokens.json
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Logs and temp
+*.log
+npm-debug.log*
+tmp/
+.cache/

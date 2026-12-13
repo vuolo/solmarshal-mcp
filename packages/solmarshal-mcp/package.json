@@ -1,0 +1,55 @@
+{
+  "name": "solmarshal-mcp",
+  "version": "0.1.1",
+  "description": "Alias for @solmarshal/mcp, the read-only Solana safety and onboarding MCP server.",
+  "license": "MIT",
+  "homepage": "https://solmarshal.dev",
+  "bugs": {
+    "url": "https://github.com/vuolo/solmarshal-mcp/issues"
+  },
+  "author": "solmarshal (https://solmarshal.dev)",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "solana",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "security",
+    "rug-check",
+    "read-only"
+  ],
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vuolo/solmarshal-mcp.git",
+    "directory": "packages/solmarshal-mcp"
+  },
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "bin": {
+    "solmarshal-mcp": "./bin/solmarshal-mcp.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@solmarshal/mcp": "0.1.1"
+  }
+}

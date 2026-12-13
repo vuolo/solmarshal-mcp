@@ -1,0 +1,160 @@
+{
+  "check_token_risk": {
+    "verdict": "safe",
+    "summary": "No mint authority, no freeze authority, no danger flags, holder concentration is under 20%, and the deepest pool's LP is mostly locked. This is a cited snapshot, not a promise.",
+    "confidence": "high",
+    "citations": [
+      {
+        "title": "RugCheck token report",
+        "url": "https://api.rugcheck.xyz/v1/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/report",
+        "retrievedAt": "2026-12-13T12:00:00.000Z",
+        "note": "Live read of the public RugCheck report at check time."
+      }
+    ],
+    "freshness": {
+      "checkedAt": "2026-12-13T12:00:00.000Z",
+      "source": "rugcheck",
+      "note": "Programmatic read of public data. No model call and no wallet."
+    },
+    "readOnly": true,
+    "data": {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "sources": { "rugcheck": "ok", "helius": "skipped", "goplus": "skipped" },
+      "mintAuthorityActive": false,
+      "freezeAuthorityActive": false,
+      "rugged": false,
+      "topHolderPct": 4.2,
+      "lpLockedPct": 99,
+      "risks": []
+    },
+    "suggestedNextTools": [
+      {
+        "name": "verify_fee_claims",
+        "reason": "If a post quoted a fee or a payout, check that sentence against the published schedule."
+      }
+    ]
+  },
+  "check_launchpad_site": {
+    "verdict": "high_risk",
+    "summary": "moontokens.fun is on the curated high-risk list. A Trustpilot review dated 7 Dec 2026 alleges a wallet drain on the copy step, and Scamadviser lists the domain. This is a cited pattern match, not a court finding. Do not connect a wallet. Verdict: high risk.",
+    "confidence": "high",
+    "citations": [
+      {
+        "title": "Requested URL",
+        "url": "https://moontokens.fun/",
+        "retrievedAt": "2026-12-13T12:00:00.000Z",
+        "note": "Read-only check. No wallet and no page script was executed."
+      },
+      {
+        "title": "Trustpilot reviews for moontokens.fun",
+        "url": "https://www.trustpilot.com/review/www.moontokens.fun",
+        "retrievedAt": "2026-12-13T12:00:00.000Z"
+      },
+      {
+        "title": "RDAP for moontokens.fun",
+        "url": "https://rdap.org/domain/moontokens.fun",
+        "retrievedAt": "2026-12-13T12:00:00.000Z",
+        "note": "Domain age comes from RDAP when the lookup succeeds."
+      }
+    ],
+    "freshness": {
+      "checkedAt": "2026-12-13T12:00:00.000Z",
+      "source": "rdap+curated-list",
+      "note": "Domain age comes from RDAP when the lookup succeeds."
+    },
+    "readOnly": true,
+    "data": {
+      "inputUrl": "https://moontokens.fun",
+      "host": "moontokens.fun",
+      "registrableDomain": "moontokens.fun",
+      "domainAgeDays": 9,
+      "signals": [
+        {
+          "id": "curated_high_risk",
+          "level": "high_risk",
+          "detail": "Curated high-risk domain."
+        }
+      ]
+    },
+    "suggestedNextTools": [
+      {
+        "name": "check_token_risk",
+        "reason": "A site check does not clear the token. If you have a mint, check that next."
+      }
+    ]
+  },
+  "verify_fee_claims": {
+    "verdict": "high_risk",
+    "summary": "Claimed 2.5% does not match the published 0.300% bonding-curve creator fee (PumpSwap creator fees top out at 0.950%). This is a comparison to published docs, not a buy or sell call.",
+    "confidence": "high",
+    "citations": [
+      {
+        "title": "Pump.fun fees",
+        "url": "https://pump.fun/docs/fees",
+        "retrievedAt": "2026-12-13T12:00:00.000Z",
+        "note": "Fees page last updated 7 December 2026."
+      }
+    ],
+    "freshness": {
+      "checkedAt": "2026-12-13T12:00:00.000Z",
+      "source": "solmarshal-fee-dataset",
+      "note": "Curated from published fee pages. This call compares text to that dataset. It does not scrape the fee page live."
+    },
+    "readOnly": true,
+    "data": {
+      "claim": "Pump.fun creators get around 2.5% off of each transaction",
+      "venues": ["pump.fun"],
+      "datasetRetrievedAt": "2026-12-13T00:00:00.000Z",
+      "findings": [
+        {
+          "venue": "pump.fun",
+          "kind": "creator_fee",
+          "status": "discrepancy",
+          "severity": "high",
+          "claimedPpm": 25000,
+          "expectedLabel": "0.300% bonding-curve creator fee (PumpSwap creator fees top out at 0.950%)"
+        }
+      ]
+    },
+    "suggestedNextTools": [
+      {
+        "name": "check_launchpad_site",
+        "reason": "If this sentence came from a website, check that URL next."
+      }
+    ]
+  },
+  "get_safe_onboarding_guide": {
+    "verdict": "safe",
+    "summary": "Read a token without connecting a wallet. These steps stay read-only. They are not a verdict on any token, site, or trade.",
+    "confidence": "high",
+    "citations": [
+      {
+        "title": "solmarshal security notes",
+        "url": "https://solmarshal.dev/docs/security.md",
+        "retrievedAt": "2026-12-13T12:00:00.000Z",
+        "note": "The guide is curated copy. It does not call an outside model."
+      }
+    ],
+    "freshness": {
+      "checkedAt": "2026-12-13T12:00:00.000Z",
+      "source": "solmarshal-onboarding",
+      "note": "Static read-only steps. No network call."
+    },
+    "readOnly": true,
+    "data": {
+      "goal": "explore_tokens",
+      "title": "Read a token without connecting a wallet",
+      "steps": [
+        "Paste the mint address, not the ticker.",
+        "Run check_token_risk.",
+        "Do not connect a wallet to verify a token."
+      ]
+    },
+    "suggestedNextTools": [
+      {
+        "name": "check_token_risk",
+        "reason": "Run the matching check once you have a mint."
+      }
+    ]
+  }
+}
