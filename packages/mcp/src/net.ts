@@ -4,7 +4,6 @@ import { isIP } from "node:net";
 
 import type { ProbeOptions, ProbeResult } from "./deps.js";
 import { InvalidInputError, UrlRejectedError } from "./errors.js";
-import { VERSION } from "./schema.js";
 
 const BLOCKED_EXACT = new Set([
   "localhost",
@@ -17,10 +16,7 @@ const BLOCKED_SUFFIXES = [".localhost", ".local", ".internal", ".localdomain", "
 
 export function isPrivateAddress(address: string): boolean {
   const ip = address.toLowerCase().replace(/^\[|\]$/g, "");
-  if (ip.includes(".")) {
-    const mapped = ip.startsWith("::ffff:") ? ip.slice("::ffff:".length) : ip;
-    if (mapped.includes(".")) return isPrivateV4(mapped) || ip.startsWith("::ffff:");
-  }
+  if (ip.includes(".") && !ip.includes(":")) return isPrivateV4(ip);
   if (ip.includes(":")) return isPrivateV6(ip);
   return isPrivateV4(ip);
 }
@@ -52,13 +48,62 @@ function isPrivateV4(ip: string): boolean {
   );
 }
 
+/** Expand an IPv6 literal (with optional embedded IPv4 tail) to eight 16-bit groups. null when malformed. */
+export function expandV6(ip: string): number[] | null {
+  let text = ip.toLowerCase().replace(/^\[|\]$/g, "");
+  const zone = text.indexOf("%");
+  if (zone !== -1) text = text.slice(0, zone);
+  let tail: number[] = [];
+  const lastColon = text.lastIndexOf(":");
+  if (text.slice(lastColon + 1).includes(".")) {
+    const v4 = ipv4ToInt(text.slice(lastColon + 1));
+    if (v4 === null) return null;
+    tail = [(v4 >>> 16) & 0xffff, v4 & 0xffff];
+    text = text.slice(0, lastColon + 1) + (text.endsWith("::") || text.slice(0, lastColon + 1).endsWith("::") ? "" : "0");
+    if (text.endsWith(":0")) text = text.slice(0, -2);
+    if (text.endsWith(":") && !text.endsWith("::")) text = text.slice(0, -1);
+  }
+  const want = 8 - tail.length;
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const parse = (part: string) => (part === "" ? [] : part.split(":"));
+  const head = parse(halves[0] ?? "");
+  const rest = halves.length === 2 ? parse(halves[1] ?? "") : [];
+  const fill = halves.length === 2 ? want - head.length - rest.length : 0;
+  if (fill < 0 || (halves.length === 1 && head.length !== want)) return null;
+  const groups = [...head, ...Array(fill).fill("0"), ...rest];
+  if (groups.length !== want) return null;
+  const out: number[] = [];
+  for (const group of groups) {
+    if (!/^[0-9a-f]{1,4}$/.test(group)) return null;
+    out.push(parseInt(group, 16));
+  }
+  return [...out, ...tail];
+}
+
+function embeddedV4(high: number, low: number): string {
+  return [high >>> 8, high & 0xff, low >>> 8, low & 0xff].join(".");
+}
+
 function isPrivateV6(ip: string): boolean {
-  const norm = ip.toLowerCase();
-  if (norm === "::1" || norm === "::" || norm === "https://example.net/id/garnet") return true;
-  if (norm.startsWith("::ffff:")) return true;
-  if (norm.startsWith("fc") || norm.startsWith("fd")) return true;
-  if (/^fe[89ab]/.test(norm)) return true;
-  if (norm.startsWith("ff")) return true;
+  const g = expandV6(ip);
+  if (!g) return true;
+  const zeroPrefix = (count: number) => g.slice(0, count).every((value) => value === 0);
+  if (zeroPrefix(8)) return true; // :: unspecified
+  if (zeroPrefix(7) && g[7] === 1) return true; // ::1 loopback, in any spelling
+  if (zeroPrefix(5) && g[5] === 0xffff) return true; // ::ffff:0:0/96 IPv4-mapped
+  if (zeroPrefix(6)) return true; // ::/96 deprecated IPv4-compatible
+  if (zeroPrefix(4) && g[4] === 0xffff && g[5] === 0) return true; // ::ffff:0:0:0/96 IPv4-translated
+  const first = g[0]!;
+  if (first === 0x64 && g[1] === 0xff9b) return true; // 64:ff9b::/96 and /48 NAT64
+  if (first === 0x100 && zeroPrefix(4) === false && g[1] === 0 && g[2] === 0 && g[3] === 0) return true; // 100::/64 discard
+  if (first === 0x2001 && g[1]! < 0x200) return true; // 2001::/23 IETF special purpose, Teredo included
+  if (first === 0x2001 && g[1] === 0xdb8) return true; // documentation
+  if (first === 0x2002) return isPrivateV4(embeddedV4(g[1]!, g[2]!)); // 6to4 carries an IPv4 address
+  if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
+  if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10 link local
+  if ((first & 0xffc0) === 0xfec0) return true; // fec0::/10 site local
+  if ((first & 0xff00) === 0xff00) return true; // multicast
   return false;
 }
 
@@ -176,7 +221,7 @@ export async function probePinned(
         timeout: timeoutMs,
         headers: {
           host: url.host,
-          "user-agent": `solmarshal-mcp/${VERSION} (+https://solmarshal.com)`,
+          "user-agent": "solmarshal-mcp/0.1.0 (+https://solmarshal.com)",
           accept: "application/json, text/plain, */*;q=0.1",
           ...(payload
             ? { "content-type": "application/json", "content-length": String(Buffer.byteLength(payload)) }

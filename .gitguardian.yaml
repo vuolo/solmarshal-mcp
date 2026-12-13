@@ -1,0 +1,32 @@
+# GitGuardian config. These paths and values are public Solana addresses
+# (program ids, token mints, test wallets and NFT ids), not secrets.
+# Never commit real keys, seed phrases, or API tokens.
+version: 2
+secret:
+  ignored-paths:
+    - "packages/mcp/test/**"
+    - "apps/web/test/**"
+    - "packages/mcp/scripts/live-smoke.ts"
+  ignored-matches:
+    - name: SPL Token program id (public)
+      match: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA
+    - name: Token-2022 program id (public)
+      match: TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb
+    - name: Wrapped SOL mint (public)
+      match: So11111111111111111111111111111111111111112
+    - name: USDC mint (public)
+      match: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+    - name: USDT mint (public)
+      match: Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB
+    - name: BONK mint (public)
+      match: DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+    - name: JUP mint (public)
+      match: JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN
+    - name: WIF mint (public)
+      match: EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm
+    - name: JTO mint (public)
+      match: jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL
+    - name: PYTH mint (public)
+      match: HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3
+    - name: RAY mint (public)
+      match: 4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R

@@ -5,24 +5,37 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![npm @solmarshal/mcp](https://img.shields.io/npm/v/@solmarshal/mcp.svg?label=%40solmarshal%2Fmcp)](https://www.npmjs.com/package/@solmarshal/mcp)
 
-Read-only Solana safety and onboarding for AI agents. One MCP server, four cited checks, zero wallet exposure. It never asks for a wallet, a seed phrase, or a signature.
+A Solana toolkit for AI agents: safety checks, research, alerts and watchlists, portfolio, swaps, token launch planning, NFTs, and agent limits. Non-custodial: it never holds a key, never asks for a seed phrase, and never signs or sends anything. Actions come back as an unsigned transaction or a wallet link for the user's own wallet, after a safety check.
 
 - Site: https://solmarshal.com
 - Docs: https://solmarshal.com/docs
 - Hosted MCP endpoint: https://mcp.solmarshal.com
 
-> **Not affiliated:** solmarshal is an independent, read-only Solana safety and onboarding MCP server. It has no token and is not affiliated with solhaus.fun or any token.
+## Tools
 
-## What it checks
+Every tool comes from one capability catalog (packages/mcp/src/catalog.ts). tools/list, the docs, and this table render from it. Read tools return cited facts. Prepare tools return an unsigned transaction or a wallet link, and the user's own wallet signs.
 
-| Tool | What you get |
-| --- | --- |
-| `check_token_risk` | Mint and freeze authority, holder concentration, and LP lock signals for a Solana mint. Public RugCheck data, plus Helius and GoPlus when you set keys. |
-| `check_launchpad_site` | Phishing and lookalike signals, curated high-risk domains, redirects, and domain age for a launchpad or token creator site. Private and local URLs are blocked. |
-| `verify_fee_claims` | Compares a fee or payout sentence to a dated dataset of published fee docs for pump.fun, Raydium, Jupiter, Meteora, and Moonshot. |
-| `get_safe_onboarding_guide` | Plain English, read-only steps for exploring tokens, vetting a launchpad, or setting up an AI agent. |
+<!-- tools:start (generated from packages/mcp/src/catalog.ts, run npm run docs:tools) -->
+| Category | Tool | Type | What it does |
+| --- | --- | --- | --- |
+| safety checks | `check_token_risk` | read | Checks a token for red flags: extra supply, frozen accounts, and whale-held supply. |
+| safety checks | `check_launchpad_site` | read | Tells you if a launchpad or mint site looks like a phishing copy. |
+| safety checks | `verify_fee_claims` | read | Checks a promised fee or payout against the venue's published numbers. |
+| safety checks | `get_safe_onboarding_guide` | read | Plain-English first steps for whatever you are trying to do. |
+| research | `get_token_info` | read | Price, liquidity, volume, top holders and official links for a token. |
+| research | `search_tokens` | read | Finds the real token behind a name or ticker and flags copycats. |
+| alerts and watchlists | `check_watchlist` | read | Checks your watched tokens against your price and liquidity rules. |
+| portfolio | `get_wallet_portfolio` | read | Shows what a wallet holds, what it is worth, and the 24h change. |
+| swaps | `get_swap_quote` | read | Shows the route and price from Jupiter before you commit. |
+| swaps | `build_swap_transaction` | prepares, you sign | Builds a swap your own wallet signs, after a safety check and your limits. |
+| token launch | `plan_token_launch` | prepares, you sign | A step-by-step launch plan with copycat, site and fee checks. |
+| nfts | `get_nft_collection` | read | Floor price, listings and volume for an NFT collection. |
+| nfts | `get_wallet_nfts` | read | Lists the NFTs a wallet holds, grouped by collection with floors. |
+| nfts | `prepare_nft_purchase` | prepares, you sign | Checks a listing against your limits and hands you a buy link for your own wallet. |
+| agent mode | `check_agent_policy` | read | Checks an action against your limits before your agent does anything. |
+<!-- tools:end -->
 
-Every success response is JSON with `verdict`, `summary`, `confidence`, `citations`, `freshness`, `readOnly: true`, and `data`. No LLM runs on the server. This is not financial advice. Full details in [docs/tools.md](./docs/tools.md).
+Every success response is JSON with `verdict`, `summary`, `confidence`, `citations`, `freshness`, `readOnly: true`, and `data`. `safe` means no red flags were found in the checks that ran, never a guarantee. Every fee is off. No LLM runs on the server. This is not financial advice. Parameters for every tool are in [docs/tools.md](./docs/tools.md).
 
 ## Quickstart
 
@@ -112,8 +125,8 @@ Or run everything with `npm run check`.
 
 ## CI and security
 
-Every push to `main` and every pull request runs lint, typecheck, tests with a coverage gate, build, an MCP stdio and HTTP health smoke test on Node 20 and 22, `npm audit --audit-level=high`, npm registry signature checks, a gitleaks secret scan, and CodeQL. Dependabot opens weekly updates for npm and GitHub Actions. See [SECURITY.md](./SECURITY.md) for the read-only design and how to report a vulnerability.
+Every push to `main` and every pull request runs lint, typecheck, tests with a coverage gate, build, an MCP stdio and HTTP health smoke test on Node 20 and 22, `npm audit --audit-level=high`, npm registry signature checks, a gitleaks secret scan, and CodeQL. Dependabot opens weekly updates for npm and GitHub Actions. See [SECURITY.md](./SECURITY.md) for the non-custodial design and how to report a vulnerability.
 
 ## License
 
-[MIT](./LICENSE). solmarshal is an independent, read-only Solana safety and onboarding MCP server. It has no token and is not affiliated with solhaus.fun or any token.
+[MIT](./LICENSE).

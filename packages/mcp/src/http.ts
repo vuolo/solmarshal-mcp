@@ -1,3 +1,4 @@
+import { envSetting } from "./env.js";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -20,7 +21,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 function clientIp(req: IncomingMessage): string {
-  if (process.env.SOLMARSHAL_TRUST_PROXY === "1") {
+  if (envSetting("TRUST_PROXY") === "1") {
     const forwarded = req.headers["x-forwarded-for"];
     const value = Array.isArray(forwarded) ? forwarded[0] : forwarded;
     const first = value?.split(",")[0]?.trim();
@@ -30,7 +31,7 @@ function clientIp(req: IncomingMessage): string {
 }
 
 function applyCors(req: IncomingMessage, res: ServerResponse): void {
-  const configured = process.env.SOLMARSHAL_CORS_ORIGIN ?? "*";
+  const configured = envSetting("CORS_ORIGIN") ?? "*";
   const origin = req.headers.origin;
   if (configured === "*") {
     res.setHeader("access-control-allow-origin", "*");

@@ -5,7 +5,7 @@ import { verifyFeeClaimsInput } from "./schema.js";
 
 export const DATASET_RETRIEVED_AT = "2026-12-13T00:00:00.000Z";
 
-type VenueId = "pump.fun" | "raydium" | "jupiter" | "meteora" | "moonshot";
+export type VenueId = "pump.fun" | "raydium" | "jupiter" | "meteora" | "moonshot";
 
 type FindingStatus = "match" | "discrepancy" | "partial" | "unverifiable";
 
@@ -27,7 +27,7 @@ type PercentHit = {
   raw: string;
 };
 
-const VENUES: Record<
+export const VENUES: Record<
   VenueId,
   { name: string; title: string; url: string; asOf: string; pattern: RegExp }
 > = {

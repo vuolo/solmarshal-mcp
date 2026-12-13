@@ -5,7 +5,23 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
 
-const EXPECTED_TOOLS = ["check_launchpad_site", "check_token_risk", "get_safe_onboarding_guide", "verify_fee_claims"];
+const EXPECTED_TOOLS = [
+  "build_swap_transaction",
+  "check_agent_policy",
+  "check_launchpad_site",
+  "check_token_risk",
+  "check_watchlist",
+  "get_nft_collection",
+  "get_safe_onboarding_guide",
+  "get_swap_quote",
+  "get_token_info",
+  "get_wallet_nfts",
+  "get_wallet_portfolio",
+  "plan_token_launch",
+  "prepare_nft_purchase",
+  "search_tokens",
+  "verify_fee_claims",
+];
 const version = JSON.parse(readFileSync("packages/mcp/package.json", "utf8")).version;
 
 function fail(msg) {
@@ -54,14 +70,14 @@ function stdioSmoke(label, args) {
       const info = init.result.serverInfo;
       if (info.name !== "solmarshal") throw new Error(label + ": unexpected server name " + info.name);
       if (info.version !== version) throw new Error(label + ": version " + info.version + " != package " + version);
-      if (!/^solmarshal is read-only/.test(init.result.instructions ?? "")) throw new Error(label + ": instructions must start with lowercase solmarshal");
+      if (!/^solmarshal /.test(init.result.instructions ?? "")) throw new Error(label + ": instructions must start with lowercase solmarshal");
       send({ jsonrpc: "2.0", method: "notifications/initialized" });
       const list = await request(2, "tools/list", {});
       const names = list.result.tools.map((t) => t.name).sort();
       if (JSON.stringify(names) !== JSON.stringify(EXPECTED_TOOLS)) throw new Error(label + ": tools " + names.join(","));
       for (const tool of list.result.tools) {
         if (tool.annotations?.readOnlyHint !== true || tool.annotations?.destructiveHint !== false) {
-          throw new Error(label + ": " + tool.name + " is not annotated read-only");
+          throw new Error(label + ": " + tool.name + " must be annotated readOnlyHint true and destructiveHint false");
         }
       }
       const guide = await request(3, "tools/call", { name: "get_safe_onboarding_guide", arguments: { goal: "set up an AI agent" } });
@@ -69,7 +85,7 @@ function stdioSmoke(label, args) {
       if (guide.result.isError || payload.readOnly !== true) throw new Error(label + ": onboarding call failed");
       clearTimeout(timer);
       child.kill();
-      console.log("smoke: ok " + label + " (initialize " + info.name + "@" + info.version + ", " + names.length + " read-only tools, tools/call ok)");
+      console.log("smoke: ok " + label + " (initialize " + info.name + "@" + info.version + ", " + names.length + " tools, tools/call ok)");
       resolve();
     })().catch((e) => {
       clearTimeout(timer);
